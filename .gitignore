@@ -1,0 +1,5 @@
+.env
+pas.env
+a.gitignore
+__pycache__/
+*.pyc
