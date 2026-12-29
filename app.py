@@ -13,7 +13,7 @@ def get_db_connection():
         host="localhost",
         database="bank_management_system",
         user="postgres",
-        password=os.getenv("DB_PASSWORD", "Sql@1020"),
+        password=os.getenv("DB_PASSWORD", "DB_PASSWORD"),
         port="5432"
     )
 
