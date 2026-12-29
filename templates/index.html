@@ -1,0 +1,510 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apna Bank - Management System</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <div class="logo">🏦 APNA BANK</div>
+    <div class="live">● LIVE</div>
+  </div>
+  <p>Bank Management Database System</p>
+  <div class="header-balance">
+    <span>Total Bank Balance</span>
+    <h2 id="totalBalance">Rs 0</h2>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="card"><span>👥 Customers</span><b id="statCustomer">0</b></div>
+  <div class="card"><span>💳 Accounts</span><b id="statAccount">0</b></div>
+  <div class="card"><span>📄 Transactions</span><b id="statTrans">0</b></div>
+  <div class="card"><span>🏢 Branches</span><b id="statBranches">0</b></div>
+  <div class="card"><span>👨‍💼 Employees</span><b id="statEmployees">0</b></div>
+  <div class="card"><span>💰 Loans</span><b id="statLoans">0</b></div>
+  <div class="card"><span>💳 Cards</span><b id="statCards">0</b></div>
+</div>
+
+<nav id="navBar">
+  <button class="active" onclick="showPage('home', this)">🏠 Home</button>
+  <button onclick="showPage('create', this)">➕ New Account</button>
+  <button onclick="showPage('deposit', this)">💰 Deposit</button>
+  <button onclick="showPage('withdraw', this)">💸 Withdraw</button>
+  <button onclick="showPage('transfer', this)">🔄 Transfer</button>
+  <button onclick="showPage('accounts', this)">👥 Accounts</button>
+  <button onclick="showPage('history', this)">📄 History</button>
+  <button onclick="showPage('branches', this); loadNewTable('branches')">🏢 Branches</button>
+  <button onclick="showPage('employees', this); loadNewTable('employees')">👨‍💼 Employees</button>
+  <button onclick="showPage('loans', this); loadNewTable('loans')">💰 Loans</button>
+  <button onclick="showPage('cards', this); loadNewTable('cards')">💳 Cards</button>
+</nav>
+
+<!-- HOME -->
+<div id="home" class="page show">
+  <h2>Welcome, Manager 👋</h2>
+  <p class="sub">Apna Bank Management System</p>
+
+  <div class="menu-grid">
+    <div class="menu" onclick="go('create')"><span>➕</span>New Account</div>
+    <div class="menu" onclick="go('deposit')"><span>💰</span>Deposit</div>
+    <div class="menu" onclick="go('withdraw')"><span>💸</span>Withdraw</div>
+    <div class="menu" onclick="go('transfer')"><span>🔄</span>Transfer</div>
+    <div class="menu" onclick="go('accounts')"><span>👥</span>All Accounts</div>
+    <div class="menu" onclick="go('history')"><span>📄</span>History</div>
+    <div class="menu" onclick="go('branches')">🏢 Branches</div>
+    <div class="menu" onclick="go('employees')">👨‍💼 Employees</div>
+    <div class="menu" onclick="go('loans')">💰 Loans</div>
+    <div class="menu" onclick="go('cards')">💳 Cards</div>
+  </div>
+
+  <h3 style="margin-top:18px;">Recent Transactions</h3>
+  <div id="homeHistory"></div>
+</div>
+
+<!-- CREATE -->
+<div id="create" class="page">
+  <h2>➕ Create New Account</h2>
+  <label>Full Name</label>
+  <input id="cName" type="text" placeholder="e.g Ali Ahmed">
+
+  <label>CNIC</label>
+  <input id="cCnic" type="text" placeholder="35202-1234567-1">
+
+  <label>Phone</label>
+  <input id="cPhone" type="text" placeholder="0300-1234567">
+
+  <label>Account Type</label>
+  <select id="cType">
+    <option>Saving</option>
+    <option>Current</option>
+  </select>
+
+  <label>Initial Deposit</label>
+  <input id="cAmount" type="number" min="0.01" placeholder="e.g 5000">
+
+  <button class="btn green" onclick="createAccount()">Create Account ✅</button>
+</div>
+
+<!-- DEPOSIT -->
+<div id="deposit" class="page">
+  <h2>💰 Deposit Money</h2>
+  <label>Select Account</label>
+  <select id="dAcc"></select>
+  <label>Amount</label>
+  <input id="dAmount" type="number" min="0.01" placeholder="e.g 10000">
+  <div class="quick">
+    <button onclick="setAmount('dAmount',500)">500</button>
+    <button onclick="setAmount('dAmount',1000)">1000</button>
+    <button onclick="setAmount('dAmount',5000)">5000</button>
+    <button onclick="setAmount('dAmount',10000)">10000</button>
+  </div>
+  <button class="btn green" onclick="doDeposit()">Deposit Now</button>
+</div>
+
+<!-- WITHDRAW -->
+<div id="withdraw" class="page">
+  <h2>💸 Withdraw Money</h2>
+  <label>Select Account</label>
+  <select id="wAcc"></select>
+  <label>Amount</label>
+  <input id="wAmount" type="number" min="0.01" placeholder="e.g 2000">
+  <button class="btn red" onclick="doWithdraw()">Withdraw Now</button>
+</div>
+
+<!-- TRANSFER -->
+<div id="transfer" class="page">
+  <h2>🔄 Transfer Money</h2>
+  <label>From Account</label>
+  <select id="tFrom"></select>
+  <label>To Account</label>
+  <select id="tTo"></select>
+  <label>Amount</label>
+  <input id="tAmount" type="number" min="0.01" placeholder="e.g 5000">
+  <button class="btn blue" onclick="doTransfer()">Transfer Now</button>
+</div>
+
+<!-- ACCOUNTS -->
+<div id="accounts" class="page">
+  <h2>👥 All Accounts</h2>
+  <input type="text" id="search" oninput="renderAccounts()"
+         placeholder="Search Name / Account No...">
+  <div id="accountList"></div>
+</div>
+
+<!-- HISTORY -->
+<div id="history" class="page">
+  <h2>📄 Transaction History</h2>
+  <div style="display:grid;gap:12px;margin:15px 0;">
+    <input type="text" id="historySearch"
+      placeholder="Search Transaction ID, Account, Amount..."
+      oninput="renderHistory()">
+
+    <select id="historyAccount" onchange="renderHistory()">
+      <option value="">All Accounts</option>
+    </select>
+
+    <select id="historyType" onchange="renderHistory()">
+      <option value="">All Transaction Types</option>
+      <option value="deposit">Deposit</option>
+      <option value="withdraw">Withdraw</option>
+      <option value="transfer">Transfer</option>
+      <option value="new account">New Account</option>
+    </select>
+  </div>
+
+  <p id="historySummary">Loading transactions...</p>
+  <div id="historyList"></div>
+</div>
+
+<!-- BRANCHES -->
+<div id="branches" class="page">
+  <h2>🏢 Bank Branches</h2>
+  <p class="sub">All registered bank branches</p>
+  <div id="branchesList">Loading branches...</div>
+</div>
+
+<!-- EMPLOYEES -->
+<div id="employees" class="page">
+  <h2>👨‍💼 Bank Employees</h2>
+  <p class="sub">Employee information and branch details</p>
+  <div id="employeesList">Loading employees...</div>
+</div>
+
+<!-- LOANS -->
+<div id="loans" class="page">
+  <h2>💰 Customer Loans</h2>
+  <p class="sub">Loan records and status</p>
+  <div id="loansList">Loading loans...</div>
+</div>
+
+<!-- CARDS -->
+<div id="cards" class="page">
+  <h2>💳 Bank Cards</h2>
+  <p class="sub">Registered debit and other bank cards</p>
+  <div id="cardsList">Loading cards...</div>
+</div>
+
+<div id="toast"></div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+<script>
+// ==========================================
+// NEW TABLES CRUD SYSTEM
+// ==========================================
+
+const newTableConfig = {
+    branches: {
+        pk: "branch_id",
+        fields: ["branch_name", "city", "address", "phone"]
+    },
+    employees: {
+        pk: "employee_id",
+        fields: ["branch_id", "full_name", "designation", "phone", "email"]
+    },
+    loans: {
+        pk: "loan_id",
+        fields: ["customer_id", "employee_id", "loan_amount", "interest_rate", "duration_months", "status"]
+    },
+    cards: {
+        pk: "card_id",
+        fields: ["acc_no", "card_type", "last_four_digits", "expiry_date", "status"]
+    }
+};
+
+function escapeNewHTML(value) {
+    return String(value ?? "-").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+async function loadNewTable(tableName) {
+    const container = document.getElementById(tableName + "List");
+    if (!container) return;
+
+    container.innerHTML = "Loading records...";
+
+    try {
+        const response = await fetch("/" + tableName);
+        const records = await response.json();
+
+        if (!response.ok) throw new Error(records.error || "Loading failed");
+
+        const countIds = {
+            branches: "statBranches",
+            employees: "statEmployees",
+            loans: "statLoans",
+            cards: "statCards"
+        };
+
+        const countElement = document.getElementById(countIds[tableName]);
+        if (countElement) countElement.textContent = records.length;
+
+        let html = `
+            <button class="btn green" onclick="addNewRecord('${tableName}')">
+                + Add New ${tableName}
+            </button>
+            <div style="overflow-x:auto;margin-top:15px">
+            <table style="width:100%;border-collapse:collapse">
+            <thead><tr>`;
+
+        const columns = records.length
+            ? Object.keys(records[0])
+            : newTableConfig[tableName].fields;
+
+        columns.forEach(column => {
+            html += `<th style="padding:10px;border:1px solid #ddd">
+                ${escapeNewHTML(column.replaceAll("_", " ").toUpperCase())}
+            </th>`;
+        });
+
+        html += `<th style="padding:10px;border:1px solid #ddd">ACTIONS</th>
+                 </tr></thead><tbody>`;
+
+        records.forEach(record => {
+            const id = record[newTableConfig[tableName].pk];
+
+            html += "<tr>";
+
+            columns.forEach(column => {
+                let value = record[column];
+
+                if (tableName === "cards" && column === "last_four_digits") {
+                    value = "****";
+                }
+
+                html += `<td style="padding:10px;border:1px solid #ddd">
+                    ${escapeNewHTML(value)}
+                </td>`;
+            });
+
+            html += `
+                <td style="padding:8px;border:1px solid #ddd;min-width:230px">
+                    <button onclick="viewNewRecord('${tableName}',${id})">Details</button>
+                    <button onclick="updateNewRecord('${tableName}',${id})">Update</button>
+                    <button onclick="closeNewRecord('${tableName}',${id})">Close</button>
+                    <button class="btn red" onclick="deleteNewRecord('${tableName}',${id})">
+                        Permanently Delete
+                    </button>
+                </td>
+            </tr>`;
+        });
+
+        if (!records.length) {
+            html += `<tr><td colspan="${columns.length + 1}">
+                No records found. Use Add New to create a record.
+            </td></tr>`;
+        }
+
+        html += "</tbody></table></div>";
+        container.innerHTML = html;
+
+    } catch (error) {
+        container.innerHTML = `<p style="color:red">
+            Error: ${escapeNewHTML(error.message)}
+        </p>`;
+    }
+}
+
+
+// ADD RECORD
+async function addNewRecord(tableName) {
+    const fields = newTableConfig[tableName].fields;
+    const data = {};
+
+    for (const field of fields) {
+        const value = prompt("Enter " + field.replaceAll("_", " ") + ":");
+        if (value === null) return;
+        if (value.trim() === "") {
+            alert("Please enter " + field);
+            return;
+        }
+        data[field] = value;
+    }
+
+    try {
+        const response = await fetch("/" + tableName, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Add failed");
+
+        alert(result.message || "Record added successfully!");
+        loadNewTable(tableName);
+        loadNewStats();
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+}
+
+
+// VIEW DETAILS
+async function viewNewRecord(tableName, id) {
+    try {
+        const response = await fetch(`/api/${tableName}/${id}`);
+        const record = await response.json();
+
+        if (!response.ok) throw new Error(record.error || "Record not found");
+
+        if (tableName === "cards" && record.last_four_digits) {
+            record.last_four_digits = "****";
+        }
+
+        alert(
+            "RECORD DETAILS\n\n" +
+            Object.entries(record)
+                .map(([key, value]) => key.replaceAll("_", " ").toUpperCase()
+                    + ": " + (value ?? "-"))
+                .join("\n")
+        );
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+}
+
+
+// UPDATE RECORD
+async function updateNewRecord(tableName, id) {
+    try {
+        const response = await fetch(`/api/${tableName}/${id}`);
+        const record = await response.json();
+
+        if (!response.ok) throw new Error(record.error || "Record not found");
+
+        const data = {};
+
+        for (const field of newTableConfig[tableName].fields) {
+            const value = prompt(
+                "Update " + field.replaceAll("_", " ") +
+                " (Cancel to stop):",
+                record[field] ?? ""
+            );
+
+            if (value === null) return;
+            data[field] = value;
+        }
+
+        const updateResponse = await fetch(`/api/${tableName}/${id}`, {
+            method: "PUT",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+
+        const result = await updateResponse.json();
+        if (!updateResponse.ok) throw new Error(result.error || "Update failed");
+
+        alert(result.message || "Record updated successfully!");
+        loadNewTable(tableName);
+        loadNewStats();
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+}
+
+
+// CLOSE RECORD (keeps it in database)
+async function closeNewRecord(tableName, id) {
+    if (!confirm("Are you sure you want to close this record?")) return;
+
+    try {
+        const response = await fetch(`/api/${tableName}/${id}/close`, {
+            method: "PUT"
+        });
+
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Close failed");
+
+        alert(result.message || "Record closed successfully!");
+        loadNewTable(tableName);
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+}
+
+
+// PERMANENT DELETE
+async function deleteNewRecord(tableName, id) {
+    if (!confirm(
+        "WARNING!\nThis will permanently delete this record.\nAre you sure?"
+    )) return;
+
+    try {
+        const response = await fetch(`/api/${tableName}/${id}`, {
+            method: "DELETE"
+        });
+
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Delete failed");
+
+        alert(result.message || "Record permanently deleted!");
+        loadNewTable(tableName);
+        loadNewStats();
+
+    } catch (error) {
+        alert("Delete error: " + error.message +
+            "\nThis record may be linked to another table.");
+    }
+}
+
+
+// LOAD COUNTS
+async function loadNewStats() {
+    const tables = ["branches", "employees", "loans", "cards"];
+
+    const ids = {
+        branches: "statBranches",
+        employees: "statEmployees",
+        loans: "statLoans",
+        cards: "statCards"
+    };
+
+    for (const table of tables) {
+        try {
+            const response = await fetch("/" + table);
+            const records = await response.json();
+
+            if (response.ok) {
+                document.getElementById(ids[table]).textContent = records.length;
+            }
+        } catch (error) {
+            console.error(table, error);
+        }
+    }
+}
+
+window.addEventListener("load", function() {
+    loadNewStats();
+
+    const section = location.hash.substring(1);
+
+    if (["branches", "employees", "loans", "cards"].includes(section)) {
+        const button = [...document.querySelectorAll("#navBar button")]
+            .find(item => item.getAttribute("onclick")?.includes("'" + section + "'"));
+
+        if (button) {
+            showPage(section, button);
+            loadNewTable(section);
+        }
+    }
+});
+</script>
+
+</body>
+</html>

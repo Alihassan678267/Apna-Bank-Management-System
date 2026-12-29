@@ -1,0 +1,17 @@
+
+{% extends "base.html" %}
+
+{% block title %}Customer Details - Apna Bank{% endblock %}
+
+{% block content %}
+<h2>Customer Details</h2>
+
+<div class="details-card">
+    <p><strong>Customer ID:</strong> {{ customer.customer_id }}</p>
+    <p><strong>Customer Name:</strong> {{ customer.full_name }}</p>
+    <p><strong>CNIC:</strong> {{ customer.cnic }}</p>
+    <p><strong>Phone:</strong> {{ customer.phone }}</p>
+</div>
+
+<a href="/accounts">Back to Accounts</a>
+{% endblock %}

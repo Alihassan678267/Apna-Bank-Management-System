@@ -1,0 +1,20 @@
+
+{% extends "base.html" %}
+
+{% block title %}Account Details - Apna Bank{% endblock %}
+
+{% block content %}
+<h2>Account Details</h2>
+
+<div class="details-card">
+    <p><strong>Account Number:</strong> {{ account.acc_no }}</p>
+    <p><strong>Customer Name:</strong> {{ account.name }}</p>
+    <p><strong>CNIC:</strong> {{ account.cnic }}</p>
+    <p><strong>Phone:</strong> {{ account.phone }}</p>
+    <p><strong>Account Type:</strong> {{ account.type }}</p>
+    <p><strong>Balance:</strong> Rs. {{ account.balance }}</p>
+    <p><strong>Status:</strong> {{ account.status }}</p>
+</div>
+
+<a href="/accounts">Back to Accounts</a>
+{% endblock %}

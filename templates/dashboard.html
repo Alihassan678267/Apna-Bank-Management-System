@@ -1,0 +1,110 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Apna Bank{% endblock %}
+
+{% block content %}
+
+<h2>Bank Management Dashboard</h2>
+
+<div class="dashboard-cards">
+
+    <div class="card">
+        <h3>Total Customers</h3>
+        <h2>{{ total_customers }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Accounts</h3>
+        <h2>{{ total_accounts }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Balance</h3>
+        <h2>Rs. {{ total_balance }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Transactions</h3>
+        <h2>{{ total_transactions }}</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Branches</h3>
+        <h2 id="branchCount">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Employees</h3>
+        <h2 id="employeeCount">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Loans</h3>
+        <h2 id="loanCount">Loading...</h2>
+    </div>
+
+    <div class="card">
+        <h3>Total Cards</h3>
+        <h2 id="cardCount">Loading...</h2>
+    </div>
+
+</div>
+
+<h2 style="margin-top:30px;">New Database Sections</h2>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;">
+
+    <div class="card">
+        <h3>🏢 Branches</h3>
+        <p>View all bank branches.</p>
+        <a href="/#branches">Open Branches</a>
+    </div>
+
+    <div class="card">
+        <h3>👨‍💼 Employees</h3>
+        <p>View employee records.</p>
+        <a href="/#employees">Open Employees</a>
+    </div>
+
+    <div class="card">
+        <h3>💰 Loans</h3>
+        <p>View customer loan records.</p>
+        <a href="/#loans">Open Loans</a>
+    </div>
+
+    <div class="card">
+        <h3>💳 Cards</h3>
+        <p>View bank card records.</p>
+        <a href="/#cards">Open Cards</a>
+    </div>
+
+</div>
+
+<script>
+async function updateDashboardCounts() {
+    const items = [
+        ["branches", "branchCount"],
+        ["employees", "employeeCount"],
+        ["loans", "loanCount"],
+        ["cards", "cardCount"]
+    ];
+
+    for (const [endpoint, elementId] of items) {
+        try {
+            const response = await fetch("/" + endpoint);
+            if (!response.ok) throw new Error("API error");
+
+            const data = await response.json();
+            document.getElementById(elementId).textContent =
+                Array.isArray(data) ? data.length : "Error";
+        } catch (error) {
+            document.getElementById(elementId).textContent = "N/A";
+        }
+    }
+}
+
+updateDashboardCounts();
+</script>
+
+{% endblock %}

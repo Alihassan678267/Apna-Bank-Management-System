@@ -1,0 +1,23 @@
+
+{% extends "base.html" %}
+
+{% block title %}Transfer - Apna Bank{% endblock %}
+
+{% block content %}
+<h2>Transfer Money</h2>
+
+<form id="transferForm"></form>
+
+    <label>From Account</label>
+    <input type="number" name="from" required>
+
+    <label>To Account</label>
+    <input type="number" name="to" required>
+
+    <label>Transfer Amount</label>
+    <input type="number" name="amount" min="0.01" step="0.01" required>
+
+    <button type="submit">Transfer Money</button>
+
+</form>
+{% endblock %}

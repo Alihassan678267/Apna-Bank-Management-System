@@ -1,0 +1,20 @@
+
+{% extends "base.html" %}
+
+{% block title %}Deposit - Apna Bank{% endblock %}
+
+{% block content %}
+<h2>Deposit Money</h2>
+
+<form id="depositForm"></form>
+
+    <label>Account Number</label>
+    <input type="number" name="acc_no" required>
+
+    <label>Deposit Amount</label>
+    <input type="number" name="amount" min="0.01" step="0.01" required>
+
+    <button type="submit">Deposit Money</button>
+
+</form>
+{% endblock %}

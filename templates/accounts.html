@@ -1,0 +1,46 @@
+
+{% extends "base.html" %}
+
+{% block title %}Accounts - Apna Bank{% endblock %}
+
+{% block content %}
+<h2>All Bank Accounts</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Account No</th>
+            <th>Customer Name</th>
+            <th>Account Type</th>
+            <th>Balance</th>
+            <th>Status</th>
+            <th>Details</th>
+            <th>Customer Details</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for account in accounts %}
+        <tr>
+            <td>{{ account.acc_no }}</td>
+            <td>{{ account.name }}</td>
+            <td>{{ account.type }}</td>
+            <td>Rs. {{ account.balance }}</td>
+            <td>{{ account.status }}</td>
+            <td>
+                <a href="/account-details/{{ account.acc_no }}">View</a>
+            </td>
+            <td>
+                <a href="/customer-details/{{ account.customer_id }}">
+                    View Customer
+                </a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="7">No accounts found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
